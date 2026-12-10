@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#102c37">
   <meta name="description" content="2026 首爾五日自由行，從弘大出發的景點、地鐵、步行和餐食指南。">
   <title>首爾冬日散步｜12.11—12.15</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=full-map">
   <script src="./navigation.js" defer></script>
-  <script src="./sight-map.js" defer></script>
+  <script src="./sight-map.js?v=full-map" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到內容</a>
@@ -89,7 +89,7 @@
             <li><strong>搭往首爾市區。</strong>從 <strong>A11</strong> 上車，下一站是 <strong>A10 仁川第 1 航廈</strong>。坐到 <strong>A03 弘益大學站</strong>（<span lang="en">Hongik Univ.</span>／<span lang="ko">홍대입구</span>）。車程約 1 小時，另留候車時間。</li>
             <li><strong>從 3 號出口找門牌。</strong>跟 <span class="sign">Exit 3</span> 出站，在京義線林蔭道、延南洞這側，依定位走進 <strong>Yanghwa-ro 23-gil</strong>（<span lang="ko">양화로23길</span>），找 <strong>4-21</strong>。</li>
           </ol>
-          <p class="links"><a href="https://map.naver.com/p/search/서울 마포구 양화로23길 4-21">旅館門牌</a><a href="https://www.airportrailroad.com/train/normal/info/110/0">AREX T2 時刻</a><a href="https://www.flightradar24.com/data/flights/ci162">CI162 公開班表</a><a href="https://booking.china-airlines.com/FlightStatus/">華航航班動態</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/서울 마포구 양화로23길 4-21">旅館門牌</a><a href="https://www.airportrailroad.com/train/normal/info/110/0">AREX T2 時刻</a><a href="https://www.flightradar24.com/data/flights/ci162">CI162 公開班表</a><a href="https://booking.china-airlines.com/FlightStatus/">華航航班動態</a></p>
         </article>
         <article class="card"><h3>如果班機延誤</h3>
           <p>目前時刻表顯示，T2 最晚能一車搭到弘大的是 <strong>23:32 開往首爾站</strong>的普通車。<strong>23:50</strong> 那班只到數碼媒體城 <strong>A04</strong>，未到弘大。當天以月台看板為準。</p>
@@ -264,18 +264,23 @@
         <p>從弘大出發。點景點，查看搭車方向、轉乘與出口。</p>
       </header>
 
-      <figure class="trip-map">
+      <figure class="trip-map" id="travel-map">
         <figcaption id="map-caption">從弘大出發的地鐵示意圖。省略未使用的站，步行時間由標示出口起算。</figcaption>
         <ul class="map-legend" aria-label="地鐵線色">
           <li class="rail-air">AREX 普通車</li><li class="rail-green">2 號線</li><li class="rail-orange">3 號線</li><li class="rail-blue">4 號線</li><li class="rail-purple">5 號線</li><li class="rail-brown">6 號線</li>
         </ul>
-        <div class="map-navigator" aria-label="移動地圖">
-          <button type="button" data-map-pan="0">機場側</button>
-          <button type="button" data-map-pan="0.5">弘大中心</button>
-          <button type="button" data-map-pan="1">市區景點</button>
+        <div class="map-tools">
+          <button type="button" class="map-open" aria-haspopup="dialog" aria-controls="map-fullscreen">展開全圖</button>
+          <div class="map-navigator" aria-label="移動地圖">
+            <button type="button" data-map-pan="0">機場側</button>
+            <button type="button" data-map-pan="0.5">弘大中心</button>
+            <button type="button" data-map-pan="1">市區景點</button>
+          </div>
         </div>
-        <p class="map-pan-hint">手機可左右拖曳地圖，或點上方按鈕移動。</p>
+        <p class="map-pan-hint">左右拖曳可移動地圖。點空白處可展開全圖。</p>
+        <div class="map-inline">
         <div class="map-viewport" tabindex="0" role="region" aria-label="首爾景點地圖" aria-describedby="map-caption">
+          <div class="map-stage">
           <div class="map-sheet">
             <canvas class="map-rails" width="2000" height="1520" aria-hidden="true"></canvas>
             <span class="map-river">漢江</span>
@@ -319,6 +324,8 @@
             <a class="map-place map-place-new" style="--x:91.3%;--y:61.5%;--sx:50%;--sy:100%" href="#place-seongsu"><span class="map-sticker" aria-hidden="true"></span><b>聖水洞咖啡街</b><small>3 號出口 · 5–8 分</small></a>
             <span class="map-sticker map-train" style="--sx:100%;--sy:100%" aria-hidden="true"></span>
           </div>
+          </div>
+        </div>
         </div>
         <p class="map-footnote">明洞也可走 2 號線 <strong>202 乙支路入口</strong> 5／6 號出口，步行約 3–5 分鐘。北村有上坡，從安國搭計程車到巷口約 5–10 分鐘，不含等車。</p>
       </figure>
@@ -329,50 +336,50 @@
           <h4>弘大 · 延南洞、京義線林蔭道、Red Road</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學，與 AREX <span class="station-id">A03</span> 同站</p>
           <p>從旅館步行即可。<strong>3 號出口</strong>這側沿狹長的林蔭道往延南洞，適合散步喝咖啡。<strong>9 號出口</strong>這側往弘益大學方向，找步行街 <span lang="ko">어울마당로</span>，可逛店或看表演。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/경의선숲길 연남동">林蔭道地圖</a><a href="https://map.naver.com/p/search/홍대 걷고싶은거리">弘大商圈地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/경의선숲길 연남동">林蔭道地圖</a><a href="https://map.naver.com/p/search/홍대 걷고싶은거리">弘大商圈地圖</a></p>
         </article>
         <article id="place-palace" class="card sight-card">
           <h4>景福宮與光化門</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">203</span> 乙支路三街 <span class="station-id l-3">330</span> → <span class="station-id l-3">327</span> 景福宮</p>
           <p>搭綠線選下一站 <strong>240 新村</strong>，在乙支路三街站內換橘線，搭下一站 <strong>329 鐘路三街</strong> 方向。景福宮 <strong>5 號出口</strong>經國立古宮博物館，往興禮門售票區。光化門在宮城南側。</p>
-          <p class="links"><a href="https://english.visitseoul.net/PalaceArea/Gyeongbokgung/ENP000072">開放時間</a><a href="https://map.naver.com/p/search/경복궁">Naver 地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://english.visitseoul.net/PalaceArea/Gyeongbokgung/ENP000072">開放時間</a><a href="https://map.naver.com/p/search/경복궁">Naver 地圖</a></p>
         </article>
         <article id="place-anguk" class="card sight-card">
           <h4>安國 · 北村韓屋村、仁寺洞</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">203</span> 乙支路三街 <span class="station-id l-3">330</span> → <span class="station-id l-3">328</span> 安國</p>
           <p>綠線朝新村，乙支路三街換橘線往鐘路三街。從景福宮過來則搭橘線一站即到。北村走 <strong>2 號出口</strong>，直行經齋洞小學，左轉北村路 11 街上坡。仁寺洞走 <strong>6 號出口</strong>，進仁寺洞主街找 44 號工藝商場。</p>
           <p>北村上坡吃力時，可從安國站搭計程車到北村路 11 街口附近，車程粗估 5–10 分鐘，不含等車，末段巷內仍需步行。北村紅區可參觀時段為 10:00–17:00。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/북촌로11길">北村地圖</a><a href="https://map.naver.com/p/search/인사동 쌈지길">仁寺洞地圖</a><a href="https://english.seoul.go.kr/notice-on-restrictions-for-tourist-visits-to-bukchon-special-management-area-effective-from-november-2024/">紅區公告</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/북촌로11길">北村地圖</a><a href="https://map.naver.com/p/search/인사동 쌈지길">仁寺洞地圖</a><a href="https://english.seoul.go.kr/notice-on-restrictions-for-tourist-visits-to-bukchon-special-management-area-effective-from-november-2024/">紅區公告</a></p>
         </article>
         <article id="place-market" class="card sight-card">
           <h4>廣藏市場與清溪川</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">204</span> 乙支路四街 <span class="exit-id">4 號出口</span></p>
           <p>綠線選下一站新村。從 4 號出口直走到清溪川，過橋即找廣藏市場入口。可在橋附近沿河走一小段。週日主要逛美食區。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/광장시장">市場地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/광장시장">市場地圖</a></p>
         </article>
         <article id="place-ddp" class="card sight-card">
           <h4>東大門設計廣場 DDP</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">205</span> 東大門歷史文化公園 <span class="exit-id">1 號出口</span></p>
           <p>綠線選下一站新村。從廣藏市場過來，回乙支路四街同方向搭一站。1 號出口順 DDP 指標進下沉廣場，銀色曲面建築就在旁邊。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/동대문디자인플라자">DDP 地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/동대문디자인플라자">DDP 地圖</a></p>
         </article>
         <article id="place-myeongdong" class="card wide sight-card">
           <h4>明洞商圈</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">202</span> 乙支路入口 <span class="exit-id">5／6 號出口</span></p>
           <p>從弘大直去，綠線選下一站新村，乙支路入口出站走向明洞 7 街。若從 DDP 過來，在 <strong>422 東大門歷史文化公園</strong>搭 4 號線，下一站是 <strong>423 忠武路</strong>，到 <strong>424 明洞</strong>走 <strong>6 號出口</strong>，可從南往北逛，再到乙支路入口搭綠線回弘大。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/명동거리">明洞地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/명동거리">明洞地圖</a></p>
         </article>
         <article id="place-gangnam" class="card sight-card">
           <h4>江南站 · Ocean Clinic</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">222</span> 江南 <span class="exit-id">5 號出口</span></p>
           <p>綠線搭<strong>下一站 238 合井</strong>的方向，江南下車後朝新盆唐線一側找 5 號出口。出站認 <strong>363 江南大樓</strong>、Ocean Clinic 招牌與 6／7 樓。示意圖在 12/14 頁。</p>
-          <p class="links"><a href="#d14">12/14 診所動線</a><a href="https://map.naver.com/p/search/오션클리닉 강남">診所地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="#d14">12/14 診所動線</a><a href="https://map.naver.com/p/search/오션클리닉 강남">診所地圖</a></p>
         </article>
         <article id="place-coex" class="card sight-card">
           <h4>三成站 · COEX 星空圖書館</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">219</span> 三成 <span class="exit-id">5／6 號出口通道</span></p>
           <p>從弘大搭綠線朝合井，經江南到三成。若從江南出發，下一站要選驛三，三成是第 3 站。沿 5／6 號出口的地下通道走 Millennium Plaza 入商場，跟圖書館 <span lang="ko">별마당도서관</span> 指標。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/코엑스 별마당도서관">圖書館地圖</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/코엑스 별마당도서관">圖書館地圖</a></p>
         </article>
       </div>
       <h3 class="sights-heading extra-sights-heading">樂天採買與備選景點</h3>
@@ -382,38 +389,38 @@
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 <span class="exit-id">4 號出口</span> · 步行約 3–5 分</p>
           <p><strong>LOTTE SUPER FRESH 創川店</strong>（<span lang="ko">롯데슈퍼프레시 창천점</span>）是附近可步行的社區超市，適合補零食、飲料與日用品。從旅館走到弘益大學站 4 號出口側，沿大路往東走向東橋洞三岔口，找 <strong lang="ko">서울 서대문구 신촌로 13, 아륭빌딩 1층</strong>。從旅館全程約 6–10 分鐘。</p>
           <p>公開店表列 10:00–23:00，<strong>12/13（日）休息</strong>。出門前可再看當日店況。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/롯데슈퍼프레시 창천점">創川店地圖</a><a href="https://locallife.asamaru.net/mart/lottemart/">營業與休店資料</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/롯데슈퍼프레시 창천점">創川店地圖</a><a href="https://locallife.asamaru.net/mart/lottemart/">營業與休店資料</a></p>
         </article>
         <article id="place-lotte-mart" class="card sight-card">
           <h4>大型樂天瑪特．首爾站 ZETTAPLEX</h4>
           <p class="train-path"><span class="station-id">A03</span> 弘益大學 → <span class="station-id">A02</span> 孔德 → <span class="station-id">A01</span> 首爾站</p>
           <p>買伴手禮、想逛大賣場時，搭 AREX <strong>普通車往首爾站</strong>，下一站是孔德，兩站到首爾站。從 AREX 閘口跟 <strong>KTX／Seoul Station</strong> 上到首爾站主站房，再往東側首爾站廣場與 <strong>1 號出口</strong> 一側，找 <strong>LOTTE MART ZETTAPLEX</strong>。AREX 月台較深，站內步行另抓約 8–12 分鐘；1 號出口旁即是賣場。</p>
           <p>品牌門市頁列 10:00–23:00。首爾觀光局列每月第 2、4 個<strong>星期三</strong>休息，這次旅程日期未碰到該規則，仍以店方當日公告為準。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/롯데마트 제타플렉스 서울역점">首爾站店地圖</a><a href="https://global.lottemart.com/stores?region=SEOUL">品牌門市資訊</a><a href="https://english.visitseoul.net/shopping/Lotte-Mart-Seoul-Station/ENP000541">首爾站出口</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/롯데마트 제타플렉스 서울역점">首爾站店地圖</a><a href="https://global.lottemart.com/stores?region=SEOUL">品牌門市資訊</a><a href="https://english.visitseoul.net/shopping/Lotte-Mart-Seoul-Station/ENP000541">首爾站出口</a></p>
         </article>
         <article id="place-mangwon" class="card sight-card">
           <h4>望遠市場</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">238</span> 合井轉 <span class="station-id l-6">622</span> → <span class="station-id l-6">621</span> 望遠</p>
           <p>綠線搭下一站<strong>合井</strong>，站內轉 <strong>6 號棕線</strong>，選下一站<strong>望遠</strong>（<span lang="ko">망원</span>）。望遠站 <strong>2 號出口</strong>出來，看到 Olive Young 前右轉 <span lang="ko">월드컵로13길</span>，約 5 分鐘到市場入口。想吃小吃可找雞肉、蔬菜煎餅或飯捲，先確認肉餡、醬汁與配湯。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/망원시장">市場地圖</a><a href="https://www.mangwonmarket.com/stores-directions-kr">市場官方交通</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/망원시장">市場地圖</a><a href="https://www.mangwonmarket.com/stores-directions-kr">市場官方交通</a></p>
         </article>
         <article id="place-yeouido" class="card sight-card">
           <h4>汝矣島漢江公園</h4>
           <p class="train-path"><span class="station-id">A03</span> 弘益大學 → <span class="station-id">A02</span> 孔德轉 <span class="station-id l-5">529</span> → <span class="station-id l-5">527</span> 汝矣渡口</p>
           <p>AREX 往首爾站搭一站到<strong>孔德</strong>，轉 <strong>5 號紫線</strong>，選下一站 <strong>528 麻浦</strong>（<span lang="ko">마포</span>）的月台，再一站到 <strong>527 汝矣渡口</strong>（<span lang="ko">여의나루</span>）。走 <strong>2 號出口</strong>，跟漢江公園指標下到河岸入口，約 1 分鐘。風大可只在入口附近看江景。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/여의도한강공원">漢江公園地圖</a><a href="https://hangang.seoul.go.kr/www/contents/671.do?mid=476">園區官方交通</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/여의도한강공원">漢江公園地圖</a><a href="https://hangang.seoul.go.kr/www/contents/671.do?mid=476">園區官方交通</a></p>
         </article>
         <article id="place-deoksu" class="card sight-card">
           <h4>德壽宮石牆路</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">201</span> 市廳 <span class="exit-id">2 號出口</span></p>
           <p>2 號綠線搭下一站<strong>新村</strong>的方向，<strong>市廳</strong>（<span lang="ko">시청</span>）下車。從 2 號出口找大漢門，面向宮門左轉沿石牆的 <span lang="ko">덕수궁길</span> 走，約 2–3 分鐘到散步路起點。想接明洞，回市廳搭綠線一站到乙支路入口。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/덕수궁 돌담길">石牆路地圖</a><a href="https://english.visitseoul.net/attractions/Deoksugung-Stone-Wall-Path/ENP023563">首爾觀光局</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/덕수궁 돌담길">石牆路地圖</a><a href="https://english.visitseoul.net/attractions/Deoksugung-Stone-Wall-Path/ENP023563">首爾觀光局</a></p>
         </article>
         <article id="place-seongsu" class="card sight-card">
           <h4>聖水洞咖啡街．練武場街</h4>
           <p class="train-path"><span class="station-id l-2">239</span> 弘益大學 → <span class="station-id l-2">211</span> 聖水 <span class="exit-id">3 號出口</span></p>
           <p>2 號綠線搭下一站<strong>新村</strong>的方向，經東大門、纛島到<strong>聖水</strong>（<span lang="ko">성수</span>）。3 號出口往 <strong>聖水二路</strong>（<span lang="ko">성수이로</span>）南側走，找 <strong lang="ko">연무장길</strong> 路牌，步行約 5–8 分鐘進咖啡街。可把紅磚的 <strong>大林倉庫</strong> 當散步定位點。</p>
-          <p class="links"><a href="https://map.naver.com/p/search/성수동 연무장길">練武場街地圖</a><a href="https://english.visitseoul.net/other/Yeonmujang-gil/ENP7u7jrk">首爾觀光局</a></p>
+          <p class="links"><a class="map-back" href="#travel-map">回到地圖</a><a href="https://map.naver.com/p/search/성수동 연무장길">練武場街地圖</a><a href="https://english.visitseoul.net/other/Yeonmujang-gil/ENP7u7jrk">首爾觀光局</a></p>
         </article>
       </div>
     </section>
@@ -462,6 +469,18 @@
       </div>
     </section>
   </main>
+  <dialog id="map-fullscreen" class="map-fullscreen" aria-labelledby="map-fullscreen-title" aria-describedby="map-fullscreen-hint">
+    <header class="map-fullscreen-head">
+      <h2 id="map-fullscreen-title">首爾地鐵全圖</h2>
+      <button type="button" class="map-close" autofocus>關閉</button>
+    </header>
+    <div class="map-zoom-tools" aria-label="地圖縮放">
+      <button type="button" data-map-zoom="out">縮小</button>
+      <button type="button" data-map-zoom="fit">全圖</button>
+      <button type="button" data-map-zoom="in">放大</button>
+    </div>
+    <p id="map-fullscreen-hint">放大後可拖曳地圖。點景點可看詳細走法。</p>
+  </dialog>
   <footer><div class="wrap"><p>首爾冬日散步 · 2026.12.11–12.15</p><a href="#top">回到頁首</a></div></footer>
 </body>
 </html>

@@ -1,5 +1,12 @@
 (() => {
   const viewport = document.querySelector('.map-viewport');
+  const inline = document.querySelector('.map-inline');
+  const stage = viewport.querySelector('.map-stage');
+  const sheet = viewport.querySelector('.map-sheet');
+  const dialog = document.querySelector('.map-fullscreen');
+  const opener = document.querySelector('.map-open');
+  const zoomOut = dialog.querySelector('[data-map-zoom="out"]');
+  const zoomIn = dialog.querySelector('[data-map-zoom="in"]');
   const canvas = viewport.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const air = '#246d8e';
@@ -88,11 +95,151 @@
 
   const panLimit = () => viewport.scrollWidth - viewport.clientWidth;
   let lastWidth = 0;
+  let zoom = 1;
+  let fitMode = true;
+  let inlinePosition;
+  let lastPlace;
+  let pendingReturn;
+  let pointerStart;
+  let openedOnTouch = false;
+
+  const pagePosition = () => ({ x: viewport.scrollLeft, y: window.scrollY });
+  const fitScale = () => Math.min(1, viewport.clientWidth / sheet.offsetWidth, viewport.clientHeight / sheet.offsetHeight);
+  const stageOffset = (available, used) => Math.max(0, (available - used) / 2);
+  const mapPosition = () => ({
+    zoom,
+    fitMode,
+    x: (viewport.scrollLeft + viewport.clientWidth / 2 - stageOffset(viewport.clientWidth, stage.offsetWidth)) / zoom,
+    y: (viewport.scrollTop + viewport.clientHeight / 2 - stageOffset(viewport.clientHeight, stage.offsetHeight)) / zoom
+  });
+
+  function scaleMap(scale, center = null) {
+    const width = sheet.offsetWidth;
+    const height = sheet.offsetHeight;
+    const fit = fitScale();
+    zoom = Math.min(2, Math.max(fit, scale));
+    stage.style.width = width * zoom + 'px';
+    stage.style.height = height * zoom + 'px';
+    stage.style.setProperty('--map-scale', zoom);
+    viewport.scrollLeft = (center?.x ?? width / 2) * zoom + stageOffset(viewport.clientWidth, stage.offsetWidth) - viewport.clientWidth / 2;
+    viewport.scrollTop = (center?.y ?? height / 2) * zoom + stageOffset(viewport.clientHeight, stage.offsetHeight) - viewport.clientHeight / 2;
+    zoomOut.disabled = zoom <= fit + .001;
+    zoomIn.disabled = zoom >= 2;
+  }
+
+  function openMap(saved = null) {
+    inlinePosition = pagePosition();
+    dialog.append(viewport);
+    dialog.showModal();
+    fitMode = saved?.fitMode ?? true;
+    scaleMap(fitMode ? fitScale() : saved.zoom, saved);
+  }
+
+  function closeMap(restorePage) {
+    inline.append(viewport);
+    stage.removeAttribute('style');
+    dialog.close();
+    viewport.scrollLeft = inlinePosition.x;
+    if (restorePage) {
+      window.scrollTo(0, inlinePosition.y);
+      opener.focus({ preventScroll: true });
+    }
+  }
+
   new ResizeObserver(() => {
+    if (dialog.open) {
+      if (fitMode) scaleMap(fitScale());
+      return;
+    }
     const width = viewport.clientWidth;
     if (width && width !== lastWidth) viewport.scrollLeft = panLimit() / 2;
     if (width) lastWidth = width;
   }).observe(viewport);
+
+  opener.addEventListener('click', () => openMap());
+  dialog.querySelector('.map-close').addEventListener('click', () => closeMap(true));
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeMap(true);
+  });
+  dialog.querySelector('[data-map-zoom="fit"]').addEventListener('click', () => {
+    fitMode = true;
+    scaleMap(fitScale());
+  });
+  zoomOut.addEventListener('click', () => {
+    const center = mapPosition();
+    fitMode = zoom / 1.5 <= fitScale() + .001;
+    scaleMap(zoom / 1.5, fitMode ? null : center);
+  });
+  zoomIn.addEventListener('click', () => {
+    fitMode = false;
+    scaleMap(zoom * 1.5, mapPosition());
+  });
+
+  viewport.addEventListener('pointerdown', event => {
+    openedOnTouch = false;
+    pointerStart = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+  });
+  const wasDrag = event => pointerStart && (
+    Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 8 ||
+    Math.abs(viewport.scrollLeft - pointerStart.left) + Math.abs(viewport.scrollTop - pointerStart.top) > 8
+  );
+  viewport.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || dialog.open || wasDrag(event)) return;
+    // Mobile browsers can retarget a tap in empty space to a nearby link.
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    if (sheet.contains(hit) && !hit.closest('.map-place')) {
+      openedOnTouch = true;
+      openMap();
+    }
+  });
+  viewport.addEventListener('click', event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (openedOnTouch && event.detail) {
+      event.preventDefault();
+      return;
+    }
+    const link = event.target.closest('.map-place');
+    if (!link) {
+      if (!dialog.open && !wasDrag(event) && sheet.contains(event.target)) openMap();
+      return;
+    }
+    event.preventDefault();
+    lastPlace = {
+      hash: link.hash,
+      inline: dialog.open ? inlinePosition : pagePosition(),
+      full: dialog.open ? mapPosition() : null
+    };
+    if (dialog.open) closeMap(false);
+    const target = document.getElementById(link.hash.slice(1));
+    if (location.hash === link.hash) target.scrollIntoView();
+    else location.hash = link.hash;
+    requestAnimationFrame(() => {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    });
+  });
+
+  document.querySelectorAll('.map-back').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      pendingReturn = lastPlace?.hash === location.hash ? lastPlace : null;
+    });
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#travel-map') return;
+    const saved = pendingReturn;
+    pendingReturn = null;
+    requestAnimationFrame(() => {
+      if (saved) {
+        window.scrollTo(0, saved.inline.y);
+        viewport.scrollLeft = saved.inline.x;
+      }
+      if (saved?.full) openMap(saved.full);
+      else viewport.focus({ preventScroll: true });
+    });
+  });
+
   document.querySelectorAll('[data-map-pan]').forEach(button => {
     const pan = () => {
       viewport.scrollLeft = panLimit() * Number(button.dataset.mapPan);
