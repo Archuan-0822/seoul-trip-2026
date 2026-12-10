@@ -1,0 +1,69 @@
+name: Close the Seoul travel website
+
+on:
+  # December 16, 00:00 and 00:10 in Asia/Taipei.
+  schedule:
+    - cron: "0,10 16 15 12 *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: seoul-pages-expiry
+  cancel-in-progress: false
+
+jobs:
+  expire:
+    if: github.repository == 'Archuan-0822/seoul-trip-2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Stop public access after the trip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SEOUL_EXPIRY_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          deadline=$(date -u -d '2026-12-15T16:00:00Z' +%s)
+          now=$(date -u +%s)
+          if (( now < deadline )); then
+            echo "The site is still within its public viewing period."
+            exit 0
+          fi
+          if [[ "$EVENT" == "schedule" ]] && (( now >= deadline + 2 * 86400 )); then
+            echo "This schedule was only for the end of the December 2026 trip."
+            exit 0
+          fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set the SEOUL_EXPIRY_TOKEN repository secret before the deadline."
+            exit 1
+          fi
+
+          api="https://api.github.com/repos/$REPOSITORY"
+          site="https://archuan-0822.github.io/seoul-trip-2026/"
+          code() {
+            curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$@"
+          }
+          pages_status=$(code -X DELETE -H "Authorization: Bearer $GH_TOKEN" "$api/pages")
+          if [[ "$pages_status" != "204" && "$pages_status" != "404" ]]; then
+            echo "::error::GitHub Pages could not be disabled (HTTP $pages_status)."
+            exit 1
+          fi
+
+          if [[ "$(gh api "repos/$REPOSITORY" --jq .private)" != "true" ]]; then
+            [[ "$(gh api -X PATCH "repos/$REPOSITORY" -F private=true --jq .private)" == "true" ]]
+          fi
+
+          for attempt in {1..9}; do
+            site_status=$(code "$site?expiry-check=$now-$attempt")
+            index_status=$(code "${site}index.html?expiry-check=$now-$attempt")
+            repo_status=$(code "$api?expiry-check=$now-$attempt")
+            if [[ "$site_status" == "404" && "$index_status" == "404" && "$repo_status" == "404" ]]; then
+              echo "Verified: the Pages site and source repository are no longer publicly accessible."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Public access did not return 404 in time. Check Pages and repository visibility."
+          exit 1
